@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang='ar' dir='rtl'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<meta name='theme-color' content='#1b3a2f'>
+<link rel='manifest' href='manifest.json'>
+<title>مصحف القراءة البصرية</title>
+<style>
+:root{--bg:#f4efe3;--fg:#1b3a2f;--card:#fffaf0;--acc:#2e7d5b}
+body.dark{--bg:#10151a;--fg:#e8e2d0;--card:#1a222b;--acc:#4fb68a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);text-align:center}
+header{padding:10px}
+.book{max-width:480px;margin:0 auto;padding:6px;overflow:auto;touch-action:pan-y}
+.book img{width:100%;border-radius:8px;background:var(--card);box-shadow:0 4px 18px #0004;cursor:zoom-in}
+.book.zoom{max-width:100%;max-height:85vh}
+.book.zoom img{width:200%;max-width:none;cursor:zoom-out}
+body.dark .book img{filter:invert(.9) hue-rotate(180deg)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:8px}
+button,input,select{font-size:16px;padding:8px 12px;border-radius:8px;border:1px solid var(--acc);background:var(--card);color:var(--fg)}
+button.main{background:var(--acc);color:#fff}
+input[type=number]{width:76px}
+input[type=checkbox]{width:20px;height:20px}
+.prog{height:8px;background:#8884;margin:6px 12px;border-radius:4px}
+.prog div{height:100%;background:var(--acc);border-radius:4px}
+#goalbar div{background:#d9a21b}
+small{opacity:.85}
+</style>
+</head>
+<body>
+<header><h2>مصحف القراءة البصرية</h2>
+<small>صفحة <b id='pn'>1</b> من 604 · قرأت اليوم <b id='today'>0</b> من <b id='goaltxt'>50</b> · باقي <b id='left'>50</b></small></header>
+<div class='prog'><div id='bar'></div></div>
+<div class='prog' id='goalbar'><div id='gbar'></div></div>
+<div class='book' id='book'><img id='pg' alt='صفحة المصحف'></div>
+<div class='bar'>
+<button onclick='step(-1)'>السابقة</button>
+<button class='main' id='play' onclick='toggle()'>تشغيل</button>
+<button onclick='step(1)'>التالية</button>
+</div>
+<div class='bar'>
+<select id='sur'></select>
+<select id='juz'></select>
+</div>
+<div class='bar'>
+<label>الصفحة <input type='number' id='go' min='1' max='604'></label>
+<button onclick='jump()'>اذهب</button>
+<label>الثواني <input type='number' id='sec' min='1' max='60' value='5'></label>
+</div>
+<div class='bar'>
+<label>مقطع من <input type='number' id='from' min='1' max='604'></label>
+<label>إلى <input type='number' id='to' min='1' max='604'></label>
+<label><input type='checkbox' id='loop'> تكرار</label>
+<button onclick='setRange()'>خذ الصفحة الحالية كبداية</button>
+</div>
+<div class='bar'>
+<label>هدف اليوم <input type='number' id='goal' min='1' max='604' value='50'></label>
+<button onclick='addBm()'>★ علامة هنا</button>
+<button onclick='resetToday()'>تصفير العداد</button>
+</div>
+<div class='bar'>
+<button onclick="document.body.classList.toggle('dark')">الوضع الليلي</button>
+<button onclick='document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()'>ملء الشاشة</button>
+</div>
+<div class='bar' id='bms'></div>
+<small>اضغط على الصفحة للتكبير · اسحب لليمين أو اليسار للتقليب · مسافة: تشغيل/إيقاف</small>
+<script>
+const BASE='https://cdn.jsdelivr.net/gh/AhmedMohamedGaber/motakafi-mushaf@v1/images/hafs/';
+const SN='الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس'.split('|');
+const SP=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+const JP=[1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const $=id=>document.getElementById(id);
+const ls=(k,d)=>localStorage.getItem(k)||d;
+let page=+ls('page',147),timer=null;
+let bm=JSON.parse(ls('bm','[]'));
+const day=new Date().toDateString();
+let t=JSON.parse(ls('today','{}'));
+if(t.d!==day)t={d:day,n:0};
+$('goal').value=ls('goal',50);
+$('from').value=ls('from',page);
+$('to').value=ls('to',Math.min(604,page+4));
+$('sur').innerHTML='<option value="">السورة...</option>'+SN.map((n,i)=>`<option value='${SP[i]}'>${i+1}. ${n}</option>`).join('');
+$('juz').innerHTML='<option value="">الجزء...</option>'+JP.map((p,i)=>`<option value='${p}'>الجزء ${i+1}</option>`).join('');
+$('sur').onchange=$('juz').onchange=e=>{if(e.target.value){page=+e.target.value;show();e.target.value=''}};
+$('goal').onchange=()=>{localStorage.setItem('goal',$('goal').value);show()};
+$('from').onchange=$('to').onchange=()=>{localStorage.setItem('from',$('from').value);localStorage.setItem('to',$('to').value)};
+function setRange(){$('from').value=page;$('to').value=Math.min(604,page+4);$('from').onchange()}
+function renderBm(){
+ $('bms').innerHTML='';
+ bm.forEach(p=>{
+  const b=document.createElement('button');b.textContent='★ '+p;b.onclick=()=>{page=p;show()};
+  const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{bm=bm.filter(v=>v!==p);saveBm()};
+  $('bms').append(b,x);
+ });
+}
+function saveBm(){localStorage.setItem('bm',JSON.stringify(bm));renderBm()}
+function addBm(){if(!bm.includes(page)){bm.push(page);bm.sort((a,b)=>a-b);saveBm()}}
+function show(){
+ page=Math.min(604,Math.max(1,page));
+ const g=Math.max(1,+$('goal').value||50);
+ $('pg').src=BASE+page+'.webp';
+ $('pn').textContent=page;$('go').value=page;
+ $('bar').style.width=(page/604*100)+'%';
+ $('gbar').style.width=Math.min(100,t.n/g*100)+'%';
+ $('today').textContent=t.n;$('goaltxt').textContent=g;$('left').textContent=Math.max(0,g-t.n);
+ localStorage.setItem('page',page);
+ localStorage.setItem('today',JSON.stringify(t));
+ if(page<604)new Image().src=BASE+(page+1)+'.webp';
+}
+function step(d){
+ const a=+$('from').value||1,b=+$('to').value||604;
+ if(d>0&&$('loop').checked&&page>=b)page=a;else page+=d;
+ if(d>0)t.n++;
+ show();
+ if(page>=604&&timer)toggle();
+}
+function jump(){page=+$('go').value||1;show()}
+function resetToday(){t.n=0;show()}
+function toggle(){
+ if(timer){clearInterval(timer);timer=null;$('play').textContent='تشغيل'}
+ else{timer=setInterval(()=>step(1),Math.max(1,+$('sec').value)*1000);$('play').textContent='إيقاف'}
+}
+$('sec').onchange=()=>{if(timer){toggle();toggle()}};
+$('pg').onclick=()=>$('book').classList.toggle('zoom');
+let sx=0;
+$('book').ontouchstart=e=>{sx=e.touches[0].clientX};
+$('book').ontouchend=e=>{
+ if($('book').classList.contains('zoom'))return;
+ const dx=e.changedTouches[0].clientX-sx;
+ if(Math.abs(dx)>70)step(dx<0?1:-1);
+};
+document.onkeydown=e=>{
+ if(['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.key==='ArrowLeft')step(1);
+ if(e.key==='ArrowRight')step(-1);
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+renderBm();show();
+</script>
+</body>
+</html>
