@@ -2,69 +2,150 @@
 <html lang='ar' dir='rtl'>
 <head>
 <meta charset='utf-8'>
-<meta name='viewport' content='width=device-width,initial-scale=1'>
+<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
 <meta name='theme-color' content='#1b3a2f'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-title' content='المصحف'>
 <link rel='manifest' href='manifest.json'>
+<link rel='icon' href='icon.svg' type='image/svg+xml'>
 <title>مصحف القراءة البصرية</title>
 <style>
-:root{--bg:#f4efe3;--fg:#1b3a2f;--card:#fffaf0;--acc:#2e7d5b}
-body.dark{--bg:#10151a;--fg:#e8e2d0;--card:#1a222b;--acc:#4fb68a}
+:root{--bg:#f6f1e6;--sf:#fffdf7;--fg:#17352a;--mut:#6b7d74;--acc:#1f7a56;--gold:#c8961b;--line:#0000001a;--sh:0 8px 30px #0003}
+body.dark{--bg:#0d1217;--sf:#151d25;--fg:#e9e4d3;--mut:#8fa196;--acc:#46b389;--gold:#e0ae33;--line:#ffffff1a}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);text-align:center}
-header{padding:10px}
-.book{max-width:480px;margin:0 auto;padding:6px;overflow:auto;touch-action:pan-y}
-.book img{width:100%;border-radius:8px;background:var(--card);box-shadow:0 4px 18px #0004;cursor:zoom-in}
-.book.zoom{max-width:100%;max-height:85vh}
-.book.zoom img{width:200%;max-width:none;cursor:zoom-out}
-body.dark .book img{filter:invert(.9) hue-rotate(180deg)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:8px}
-button,input,select{font-size:16px;padding:8px 12px;border-radius:8px;border:1px solid var(--acc);background:var(--card);color:var(--fg)}
-button.main{background:var(--acc);color:#fff}
-input[type=number]{width:76px}
-input[type=checkbox]{width:20px;height:20px}
-.prog{height:8px;background:#8884;margin:6px 12px;border-radius:4px}
-.prog div{height:100%;background:var(--acc);border-radius:4px}
-#goalbar div{background:#d9a21b}
-small{opacity:.85}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .3s}
+#splash{position:fixed;inset:0;background:linear-gradient(135deg,#2e7d5b,#0f2a20);color:#f4efe3;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .6s}
+#splash .ic{font-size:120px;color:#e6b422;line-height:1.1;animation:pop .9s ease}
+#splash h1{margin:6px 0;font-size:24px}
+#splash.hide{opacity:0;pointer-events:none}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.ttl{flex:1;text-align:center;line-height:1.35}
+.ttl b{font-size:18px;display:block}
+.ttl small{color:var(--mut)}
+.ib{width:44px;height:44px;border-radius:14px;border:0;background:var(--sf);color:var(--fg);font-size:20px;box-shadow:0 1px 4px var(--line)}
+.chip{background:var(--sf);border-radius:14px;padding:11px 12px;font-weight:700;color:var(--gold);box-shadow:0 1px 4px var(--line);min-width:66px;text-align:center}
+#msg{display:none;margin:0 14px 6px;padding:10px 12px;border-radius:12px;background:#c8961b26;font-size:14px;line-height:1.5}
+#stage{flex:1;min-height:0;overflow:auto;display:flex;padding:4px 12px;touch-action:pan-y}
+#book{position:relative;height:100%;aspect-ratio:654/960;max-width:100%;margin:auto;flex:none}
+#stage.zoom #book{height:auto;width:200%;max-width:none;margin:0}
+#pg{width:100%;height:100%;object-fit:contain;border-radius:10px;background:var(--sf);box-shadow:var(--sh);transition:opacity .25s;display:block}
+body.dark #pg{filter:invert(.92) hue-rotate(180deg)}
+#skel{position:absolute;inset:0;border-radius:10px;background:var(--sf);animation:pulse 1.1s infinite;pointer-events:none}
+#skel.off{display:none}
+@keyframes pulse{50%{opacity:.4}}
+.pbar{height:4px;background:var(--line);margin:4px 14px;border-radius:2px}
+.pbar div{height:100%;background:var(--acc);border-radius:2px;transition:width .3s}
+.scrub{padding:2px 22px}
+input[type=range]{width:100%;accent-color:var(--acc);direction:rtl}
+.dock{display:flex;justify-content:center;align-items:center;gap:20px;padding:4px 0 8px}
+.pb{width:56px;height:56px;border-radius:50%;border:0;background:var(--sf);color:var(--fg);font-size:22px;box-shadow:0 2px 8px var(--line);transition:transform .1s}
+.pb:active,.btn:active{transform:scale(.93)}
+.pb.big{width:74px;height:74px;background:var(--acc);color:#fff;font-size:28px}
+.tabs{display:flex;background:var(--sf);padding:6px 6px max(6px,env(safe-area-inset-bottom));box-shadow:0 -2px 12px var(--line)}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font-size:12px;padding:6px 0;transition:color .2s}
+.tabs button span{display:block;font-size:21px}
+.tabs button.on{color:var(--acc);font-weight:700}
+#scrim{position:fixed;inset:0;background:#0007;opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}
+#scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:80dvh;overflow:auto;background:var(--sf);border-radius:26px 26px 0 0;padding:10px 16px max(26px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:6;box-shadow:var(--sh);user-select:text}
+.sheet.open{transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:6px 0 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.f{flex:1;min-width:110px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:16px}
+.btn{padding:12px 14px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:15px;font-weight:600;transition:transform .1s}
+.btn.alt{background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.h{font-size:13px;color:var(--mut);margin:14px 0 4px}
+.bmc{display:inline-flex;gap:2px}
+.bmc .btn{padding:8px 12px}
+.ring{display:flex;justify-content:center;margin:6px 0}
+.ring svg{width:150px;height:150px}
+.ring text{fill:var(--fg);font-size:26px;font-weight:700;text-anchor:middle}
+.ring .sm{font-size:11px;fill:var(--mut);font-weight:400}
+.kpis{display:flex;gap:8px}
+.kpi{flex:1;background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:20px;color:var(--gold)}
+.kpi small{color:var(--mut)}
+#week{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:110px;padding:8px 0}
+#week div{width:34px;text-align:center;font-size:11px;color:var(--mut)}
+#week i{display:block;width:100%;background:var(--acc);border-radius:6px 6px 0 0;min-height:4px;opacity:.55}
+#week i.ok{background:var(--gold);opacity:1}
+.note{font-size:13px;color:var(--mut);line-height:1.7}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+#toast{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-140%);background:var(--acc);color:#fff;padding:12px 18px;border-radius:14px;z-index:30;transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:var(--sh);font-weight:600}
+#toast.on{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<header><h2>مصحف القراءة البصرية</h2>
-<small>صفحة <b id='pn'>1</b> من 604 · قرأت اليوم <b id='today'>0</b> من <b id='goaltxt'>50</b> · باقي <b id='left'>50</b></small></header>
-<div class='prog'><div id='bar'></div></div>
-<div class='prog' id='goalbar'><div id='gbar'></div></div>
-<div class='book' id='book'><img id='pg' alt='صفحة المصحف'></div>
-<div class='bar'>
-<button onclick='step(-1)'>السابقة</button>
-<button class='main' id='play' onclick='toggle()'>تشغيل</button>
-<button onclick='step(1)'>التالية</button>
+<div id='splash'><div class='ic'>ق</div><h1>مصحف القراءة البصرية</h1><p>بسم الله الرحمن الرحيم</p></div>
+<div id='toast'></div>
+<header class='top'>
+<button class='ib' onclick="openSheet('nav')">☰</button>
+<div class='ttl'><b id='sname'>الفاتحة</b><small>صفحة <span id='pn'>1</span> · الجزء <span id='jn'>1</span></small></div>
+<div class='chip' id='chip'>🔥 0</div>
+</header>
+<div id='msg'></div>
+<main id='stage'><div id='book'><div id='skel'></div><img id='pg' alt='صفحة المصحف'></div></main>
+<div class='pbar'><div id='bar'></div></div>
+<div class='scrub'><input type='range' id='rng' min='1' max='604'></div>
+<div class='dock'>
+<button class='pb' onclick='step(-1)' aria-label='السابقة'>›</button>
+<button class='pb big' id='play' onclick='toggle()' aria-label='تشغيل'>▶</button>
+<button class='pb' onclick='step(1)' aria-label='التالية'>‹</button>
 </div>
-<div class='bar'>
-<select id='sur'></select>
-<select id='juz'></select>
-</div>
-<div class='bar'>
-<label>الصفحة <input type='number' id='go' min='1' max='604'></label>
-<button onclick='jump()'>اذهب</button>
-<label>الثواني <input type='number' id='sec' min='1' max='60' value='5'></label>
-</div>
-<div class='bar'>
-<label>مقطع من <input type='number' id='from' min='1' max='604'></label>
-<label>إلى <input type='number' id='to' min='1' max='604'></label>
-<label><input type='checkbox' id='loop'> تكرار</label>
-<button onclick='setRange()'>خذ الصفحة الحالية كبداية</button>
-</div>
-<div class='bar'>
-<label>هدف اليوم <input type='number' id='goal' min='1' max='604' value='50'></label>
-<button onclick='addBm()'>★ علامة هنا</button>
-<button onclick='resetToday()'>تصفير العداد</button>
-</div>
-<div class='bar'>
-<button onclick="document.body.classList.toggle('dark')">الوضع الليلي</button>
-<button onclick='document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()'>ملء الشاشة</button>
-</div>
-<div class='bar' id='bms'></div>
-<small>اضغط على الصفحة للتكبير · اسحب لليمين أو اليسار للتقليب · مسافة: تشغيل/إيقاف</small>
+<nav class='tabs'>
+<button class='on' id='t0' onclick='openSheet(null)'><span>📖</span>القراءة</button>
+<button id='t1' onclick="openSheet('nav')"><span>🧭</span>التنقل</button>
+<button id='t2' onclick="openSheet('train')"><span>⏱</span>التدريب</button>
+<button id='t3' onclick="openSheet('stats')"><span>📊</span>إنجازي</button>
+<button id='t4' onclick="openSheet('set')"><span>⚙️</span>الإعدادات</button>
+</nav>
+<div id='scrim' onclick='openSheet(null)'></div>
+
+<section class='sheet' id='s-nav'><div class='grab'></div>
+<h3>التنقل</h3>
+<div class='row'><select class='f' id='sur'></select><select class='f' id='juz'></select></div>
+<div class='row'><input class='f' type='number' id='go' min='1' max='604' placeholder='رقم الصفحة'><button class='btn' onclick='jump()'>اذهب</button></div>
+<div class='h'>العلامات المرجعية</div>
+<div class='row' id='bms'></div>
+<div class='row'><button class='btn alt' onclick='addBm()'>★ أضف علامة عند هذه الصفحة</button></div>
+</section>
+
+<section class='sheet' id='s-train'><div class='grab'></div>
+<h3>التدريب</h3>
+<div class='h'>جولة تدريب (عشر دقائق)</div>
+<div class='row'><b id='rtime' style='font-size:30px'>10:00</b><button class='btn' id='rbtn' onclick='startRound()'>ابدأ جولة</button><small>اليوم: <b id='rcount'>0</b> من 3</small></div>
+<div class='h'>سرعة التقليب التلقائي (ثانية للصفحة)</div>
+<div class='row'><input class='f' type='number' id='sec' min='1' max='60' value='5'></div>
+<div class='h'>مقطع للتكرار</div>
+<div class='row'><input class='f' type='number' id='from' min='1' max='604' placeholder='من'><input class='f' type='number' id='to' min='1' max='604' placeholder='إلى'></div>
+<div class='row'><label class='sw' style='flex:1;border:0;padding:0'>تكرار المقطع <input type='checkbox' id='loop'></label><button class='btn alt' onclick='setRange()'>بداية من هنا</button></div>
+</section>
+
+<section class='sheet' id='s-stats'><div class='grab'></div>
+<h3>إنجازي</h3>
+<div class='ring'><svg viewBox='0 0 120 120'><circle cx='60' cy='60' r='52' fill='none' stroke='var(--line)' stroke-width='10'/><circle id='rc' cx='60' cy='60' r='52' fill='none' stroke='var(--gold)' stroke-width='10' stroke-linecap='round' stroke-dasharray='326.7' stroke-dashoffset='326.7' transform='rotate(-90 60 60)' style='transition:stroke-dashoffset .6s'/><text x='60' y='62' id='rtxt'>0</text><text class='sm' x='60' y='80' id='rsub'>من 50 صفحة</text></svg></div>
+<div class='kpis'><div class='kpi'><b id='k1'>0</b><small>سلسلة الأيام</small></div><div class='kpi'><b id='k2'>0</b><small>أفضل سلسلة</small></div><div class='kpi'><b id='k3'>0</b><small>صفحات الأسبوع</small></div></div>
+<div class='h'>آخر سبعة أيام</div>
+<div id='week'></div>
+<p class='note'>يُحسب اليوم منجزاً إذا بلغت هدفك أو أكملت 3 جولات. إذا فاتك يوم فعوّضه في اليوم التالي بإنجاز ضعف الهدف أو 6 جولات، وتبقى السلسلة. الجولة عشر دقائق، ولا تُحسب إن قلّت عن دقيقة.</p>
+</section>
+
+<section class='sheet' id='s-set'><div class='grab'></div>
+<h3>الإعدادات</h3>
+<div class='h'>هدف اليوم (صفحات)</div>
+<div class='row'><input class='f' type='number' id='goal' min='1' max='604' value='50'></div>
+<label class='sw'>الوضع الليلي <input type='checkbox' id='dk'></label>
+<label class='sw'>إبقاء الشاشة مضاءة أثناء التشغيل <input type='checkbox' id='wk' checked></label>
+<label class='sw'>اهتزاز خفيف عند التقليب <input type='checkbox' id='vb' checked></label>
+<div class='row'><button class='btn alt' onclick='fs()'>ملء الشاشة</button><button class='btn alt' onclick='resetToday()'>تصفير عداد اليوم</button></div>
+<p class='note'>اضغط ضغطتين على الصفحة للتكبير. اسحب يميناً أو يساراً للتقليب. مسافة: تشغيل وإيقاف.</p>
+</section>
+
 <script>
 const BASE='https://cdn.jsdelivr.net/gh/AhmedMohamedGaber/motakafi-mushaf@v1/images/hafs/';
 const SN='الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس'.split('|');
@@ -72,61 +153,159 @@ const SP=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,
 const JP=[1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 const $=id=>document.getElementById(id);
 const ls=(k,d)=>localStorage.getItem(k)||d;
-let page=+ls('page',147),timer=null;
+const ROUNDS=3,RMAX=600;
+let page=+ls('page',147),timer=null,rt=null,rs=0,wl=null,toastT=null;
 let bm=JSON.parse(ls('bm','[]'));
-const day=new Date().toDateString();
-let t=JSON.parse(ls('today','{}'));
-if(t.d!==day)t={d:day,n:0};
+let hist=JSON.parse(ls('hist','{}'));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const g=k=>hist[k]||{p:0,r:0};
+const H=k=>hist[k]||(hist[k]={p:0,r:0});
+const goal=()=>Math.max(1,+$('goal').value||50);
+const done=(n,m)=>{const h=g(key(ago(n)));m=m||1;return h.p>=goal()*m||h.r>=ROUNDS*m};
+function streak(){
+ let c=0,cand=false;
+ if(done(0))c++;
+ for(let i=1;i<400;i++){
+  if(done(i)){c++;continue}
+  if(done(i-1,2))continue;
+  if(i===1&&!done(0,2)){cand=true;continue}
+  break;
+ }
+ return {c,risk:cand&&c>0};
+}
+function best(){
+ let b=0,c=0;
+ for(let i=400;i>=0;i--){if(done(i)){c++;if(c>b)b=c}else if(!(done(i+1,2)&&c>0))c=0}
+ return b;
+}
+function toast(t){
+ const el=$('toast');el.textContent=t;el.classList.add('on');
+ clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600);
+}
+function buzz(){if($('vb').checked&&navigator.vibrate)navigator.vibrate(8)}
+const names=['nav','train','stats','set'];
+function openSheet(n){
+ names.forEach(x=>$('s-'+x).classList.toggle('open',x===n));
+ $('scrim').classList.toggle('on',!!n);
+ ['t0','t1','t2','t3','t4'].forEach((t,i)=>$(t).classList.toggle('on',i===(n?names.indexOf(n)+1:0)));
+ if(n==='stats')renderStats();
+}
+(function(){const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#1b3a2f';x.fillRect(0,0,180,180);x.fillStyle='#e6b422';x.font='bold 120px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ق',90,88);const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL();document.head.appendChild(l)})();
 $('goal').value=ls('goal',50);
 $('from').value=ls('from',page);
 $('to').value=ls('to',Math.min(604,page+4));
+$('sec').value=ls('sec',5);
+$('dk').checked=ls('dark',window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'1':'0')==='1';
+$('wk').checked=ls('wk','1')==='1';
+$('vb').checked=ls('vb','1')==='1';
+document.body.classList.toggle('dark',$('dk').checked);
 $('sur').innerHTML='<option value="">السورة...</option>'+SN.map((n,i)=>`<option value='${SP[i]}'>${i+1}. ${n}</option>`).join('');
 $('juz').innerHTML='<option value="">الجزء...</option>'+JP.map((p,i)=>`<option value='${p}'>الجزء ${i+1}</option>`).join('');
-$('sur').onchange=$('juz').onchange=e=>{if(e.target.value){page=+e.target.value;show();e.target.value=''}};
+$('sur').onchange=$('juz').onchange=e=>{if(e.target.value){page=+e.target.value;show();e.target.value='';openSheet(null)}};
 $('goal').onchange=()=>{localStorage.setItem('goal',$('goal').value);show()};
+$('sec').onchange=()=>{localStorage.setItem('sec',$('sec').value);if(timer){toggle();toggle()}};
 $('from').onchange=$('to').onchange=()=>{localStorage.setItem('from',$('from').value);localStorage.setItem('to',$('to').value)};
-function setRange(){$('from').value=page;$('to').value=Math.min(604,page+4);$('from').onchange()}
+$('dk').onchange=()=>{document.body.classList.toggle('dark',$('dk').checked);localStorage.setItem('dark',$('dk').checked?'1':'0')};
+$('wk').onchange=()=>localStorage.setItem('wk',$('wk').checked?'1':'0');
+$('vb').onchange=()=>localStorage.setItem('vb',$('vb').checked?'1':'0');
+$('rng').oninput=e=>{page=+e.target.value;show()};
+function setRange(){$('from').value=page;$('to').value=Math.min(604,page+4);$('from').onchange();toast('تم ضبط المقطع')}
 function renderBm(){
- $('bms').innerHTML='';
+ const b=$('bms');b.innerHTML='';
+ if(!bm.length){b.innerHTML='<small class="note">لا توجد علامات بعد.</small>';return}
  bm.forEach(p=>{
-  const b=document.createElement('button');b.textContent='★ '+p;b.onclick=()=>{page=p;show()};
-  const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{bm=bm.filter(v=>v!==p);saveBm()};
-  $('bms').append(b,x);
+  const w=document.createElement('span');w.className='bmc';
+  const a=document.createElement('button');a.className='btn alt';a.textContent='★ '+p;a.onclick=()=>{page=p;show();openSheet(null)};
+  const x=document.createElement('button');x.className='btn alt';x.textContent='✕';x.onclick=()=>{bm=bm.filter(v=>v!==p);saveBm()};
+  w.append(a,x);b.appendChild(w);
  });
 }
 function saveBm(){localStorage.setItem('bm',JSON.stringify(bm));renderBm()}
-function addBm(){if(!bm.includes(page)){bm.push(page);bm.sort((a,b)=>a-b);saveBm()}}
+function addBm(){if(!bm.includes(page)){bm.push(page);bm.sort((a,b)=>a-b);saveBm();toast('أضيفت علامة عند صفحة '+page)}}
+function renderStats(){
+ const gl=goal(),h=g(key(ago(0))),s=streak();
+ const pct=Math.min(1,h.p/gl);
+ $('rc').style.strokeDashoffset=326.7*(1-pct);
+ $('rtxt').textContent=h.p;$('rsub').textContent='من '+gl+' صفحة';
+ $('k1').textContent=s.c;$('k2').textContent=Math.max(best(),s.c);
+ let tot=0;$('week').innerHTML='';
+ for(let i=6;i>=0;i--){
+  const d=ago(i),x=g(key(d));tot+=x.p;
+  const el=document.createElement('div');
+  el.innerHTML=`<i class='${done(i)?'ok':''}' style='height:${Math.max(4,Math.min(100,x.p/gl*100)*0.8)}px'></i>${d.toLocaleDateString('ar',{weekday:'short'})}<br>${x.p}`;
+  $('week').appendChild(el);
+ }
+ $('k3').textContent=tot;
+}
 function show(){
  page=Math.min(604,Math.max(1,page));
- const g=Math.max(1,+$('goal').value||50);
+ const h=g(key(ago(0))),gl=goal();
+ $('skel').classList.remove('off');
  $('pg').src=BASE+page+'.webp';
- $('pn').textContent=page;$('go').value=page;
+ $('pn').textContent=page;$('go').value='';$('rng').value=page;
+ let si=0;SP.forEach((p,i)=>{if(p<=page)si=i});
+ let ji=0;JP.forEach((p,i)=>{if(p<=page)ji=i});
+ $('sname').textContent='سورة '+SN[si];$('jn').textContent=ji+1;
  $('bar').style.width=(page/604*100)+'%';
- $('gbar').style.width=Math.min(100,t.n/g*100)+'%';
- $('today').textContent=t.n;$('goaltxt').textContent=g;$('left').textContent=Math.max(0,g-t.n);
+ $('rcount').textContent=h.r;
+ const s=streak();
+ $('chip').textContent='🔥 '+s.c;
+ const m=$('msg');
+ if(s.risk){m.style.display='block';m.textContent='فاتك أمس. لتحافظ على السلسلة أنجز اليوم ضعف الهدف ('+(gl*2)+' صفحة) أو 6 جولات. أنجزت اليوم '+h.p+' صفحة و'+h.r+' جولة.'}
+ else m.style.display='none';
  localStorage.setItem('page',page);
- localStorage.setItem('today',JSON.stringify(t));
+ localStorage.setItem('hist',JSON.stringify(hist));
+ if($('s-stats').classList.contains('open'))renderStats();
  if(page<604)new Image().src=BASE+(page+1)+'.webp';
+ if(page>1)new Image().src=BASE+(page-1)+'.webp';
 }
+$('pg').onload=()=>$('skel').classList.add('off');
 function step(d){
  const a=+$('from').value||1,b=+$('to').value||604;
  if(d>0&&$('loop').checked&&page>=b)page=a;else page+=d;
- if(d>0)t.n++;
- show();
+ if(d>0){const h=H(key(ago(0)));h.p++;if(h.p===goal())toast('ما شاء الله، بلغت هدف اليوم')}
+ buzz();show();
  if(page>=604&&timer)toggle();
 }
-function jump(){page=+$('go').value||1;show()}
-function resetToday(){t.n=0;show()}
+function jump(){const v=+$('go').value;if(v){page=v;show();openSheet(null)}}
+function resetToday(){const h=H(key(ago(0)));h.p=0;h.r=0;show();renderStats();toast('تم التصفير')}
+async function lock(){try{if($('wk').checked&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function unlock(){try{wl&&wl.release();wl=null}catch(e){}}
 function toggle(){
- if(timer){clearInterval(timer);timer=null;$('play').textContent='تشغيل'}
- else{timer=setInterval(()=>step(1),Math.max(1,+$('sec').value)*1000);$('play').textContent='إيقاف'}
+ if(timer){clearInterval(timer);timer=null;$('play').textContent='▶';unlock()}
+ else{timer=setInterval(()=>step(1),Math.max(1,+$('sec').value||5)*1000);$('play').textContent='⏸';lock()}
 }
-$('sec').onchange=()=>{if(timer){toggle();toggle()}};
-$('pg').onclick=()=>$('book').classList.toggle('zoom');
-let sx=0;
-$('book').ontouchstart=e=>{sx=e.touches[0].clientX};
-$('book').ontouchend=e=>{
- if($('book').classList.contains('zoom'))return;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function tick(){
+ const left=RMAX-Math.floor((Date.now()-rs)/1000);
+ $('rtime').textContent=fmt(Math.max(0,left));
+ if(left<=0)endRound();
+}
+function startRound(){
+ if(rt){endRound();return}
+ rs=Date.now();$('rbtn').textContent='إنهاء الجولة';
+ rt=setInterval(tick,1000);tick();lock();
+}
+function endRound(){
+ const secs=(Date.now()-rs)/1000;
+ clearInterval(rt);rt=null;
+ $('rbtn').textContent='ابدأ جولة';$('rtime').textContent='10:00';
+ if(!timer)unlock();
+ if(secs>=60){const h=H(key(ago(0)));h.r++;toast('انتهت الجولة. جولات اليوم: '+h.r);if(navigator.vibrate)navigator.vibrate([80,60,80])}
+ show();
+}
+function fs(){const e=document.documentElement;e.requestFullscreen&&e.requestFullscreen()}
+let sx=0,lastTap=0;
+const st=$('stage');
+function zoomToggle(){st.classList.toggle('zoom')}
+$('pg').ondblclick=zoomToggle;
+st.ontouchstart=e=>{sx=e.touches[0].clientX};
+st.ontouchend=e=>{
+ const now=Date.now();
+ if(now-lastTap<300){zoomToggle();lastTap=0;return}
+ lastTap=now;
+ if(st.classList.contains('zoom'))return;
  const dx=e.changedTouches[0].clientX-sx;
  if(Math.abs(dx)>70)step(dx<0?1:-1);
 };
@@ -135,9 +314,12 @@ document.onkeydown=e=>{
  if(e.code==='Space'){e.preventDefault();toggle()}
  if(e.key==='ArrowLeft')step(1);
  if(e.key==='ArrowRight')step(-1);
+ if(e.key==='Escape')openSheet(null);
 };
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(timer||rt))lock()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 renderBm();show();
+setTimeout(()=>$('splash').classList.add('hide'),1200);
 </script>
 </body>
 </html>
