@@ -1,0 +1,15 @@
+{
+ "name": "مصحف القراءة البصرية",
+ "short_name": "المصحف",
+ "start_url": "./index.html",
+ "display": "standalone",
+ "dir": "rtl",
+ "lang": "ar",
+ "background_color": "#f4efe3",
+ "theme_color": "#1b3a2f",
+ "icons": [{
+  "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231b3a2f'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='white'%3Eق%3C/text%3E%3C/svg%3E",
+  "sizes": "any",
+  "type": "image/svg+xml"
+ }]
+}
